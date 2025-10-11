@@ -1,19 +1,19 @@
-package dev.paulsoporan.pingnametags.mixin;
+package dev.teashoe.pingnametags.mixin;
 
 import com.mojang.authlib.GameProfile;
-import dev.paulsoporan.pingnametags.colors.PingColors;
-import dev.paulsoporan.pingnametags.config.PingNametagsConfig;
-import dev.paulsoporan.pingnametags.config.PingNametagsConfigManager;
+import dev.teashoe.pingnametags.colors.PingColors;
+import dev.teashoe.pingnametags.config.PingNametagsConfig;
+import dev.teashoe.pingnametags.config.PingNametagsConfigManager;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.EntityRenderer;  // 이 import 필수!
+import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.render.VertexConsumerProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
@@ -27,14 +27,22 @@ import java.util.UUID;
 
 @Mixin(EntityRenderer.class)
 public class PingNametagsRenderMixin {
-    @ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/EntityRenderer;renderLabelIfPresent(Lnet/minecraft/entity/Entity;Lnet/minecraft/text/Text;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IF)V"))
+    @ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/EntityRenderer;renderLabelIfPresent(Lnet/minecraft/client/render/entity/state/EntityRenderState;Lnet/minecraft/text/Text;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"))
     private void renderLabelIfPresent(Args args) {
         PingNametagsConfig config = PingNametagsConfigManager.getConfig();
         if (!config.getEnabled()) {
             return;
         }
 
-        Entity entity = args.get(0);
+        EntityRenderState renderState = args.get(0);
+        if (!(renderState instanceof PlayerEntityRenderState playerRenderState)) {
+            return;
+        }
+
+        int entityId = playerRenderState.id;
+        MinecraftClient client = MinecraftClient.getInstance();
+        // 수정: getEntityById(int)로 변경
+        Entity entity = client.world.getEntityById(entityId);
         if (!(entity instanceof AbstractClientPlayerEntity abstractClientPlayerEntity)) {
             return;
         }
@@ -43,7 +51,6 @@ public class PingNametagsRenderMixin {
         String playerName = gameProfile.getName();
         UUID id = gameProfile.getId();
 
-        MinecraftClient client = MinecraftClient.getInstance();
         Collection<PlayerListEntry> playerList = client.getNetworkHandler().getPlayerList();
 
         Optional<PlayerListEntry> exactMatchEntry = playerList.stream()

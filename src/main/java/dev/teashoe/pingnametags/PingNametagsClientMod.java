@@ -1,6 +1,6 @@
-package dev.paulsoporan.pingnametags;
+package dev.teashoe.pingnametags;
 
-import dev.paulsoporan.pingnametags.config.PingNametagsConfigManager;
+import dev.teashoe.pingnametags.config.PingNametagsConfigManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.option.KeyBinding;
