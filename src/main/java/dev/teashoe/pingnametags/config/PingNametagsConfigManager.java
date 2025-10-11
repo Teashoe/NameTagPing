@@ -1,7 +1,7 @@
-package dev.paulsoporan.pingnametags.config;
+package dev.teashoe.pingnametags.config;
 
 import com.google.gson.*;
-import dev.paulsoporan.pingnametags.PingNametagsClientMod;
+import dev.teashoe.pingnametags.PingNametagsClientMod;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.BufferedReader;

@@ -1,6 +1,6 @@
-package dev.paulsoporan.pingnametags.config;
+package dev.teashoe.pingnametags.config;
 
-import dev.paulsoporan.pingnametags.PingNametagsClientMod;
+import dev.teashoe.pingnametags.PingNametagsClientMod;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.minecraft.client.MinecraftClient;

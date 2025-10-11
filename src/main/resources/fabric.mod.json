@@ -20,10 +20,10 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "dev.paulsoporan.pingnametags.PingNametagsClientMod"
+      "dev.teashoe.pingnametags.PingNametagsClientMod"
     ],
     "modmenu": [
-      "dev.paulsoporan.pingnametags.config.PingNametagsModMenuIntegration"
+      "dev.teashoe.pingnametags.config.PingNametagsModMenuIntegration"
     ]
   },
 
@@ -32,7 +32,7 @@
   ],
 
   "depends": {
-    "minecraft": ">=1.20.1 <=1.21",
+    "minecraft": ">=1.21.2 <1.21.9",
     "java": ">=17",
     "fabricloader": ">=0.15.5",
     "fabric": "*",

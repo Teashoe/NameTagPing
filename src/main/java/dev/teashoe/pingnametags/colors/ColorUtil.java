@@ -1,4 +1,4 @@
-package dev.paulsoporan.pingnametags.colors;
+package dev.teashoe.pingnametags.colors;
 
 public class ColorUtil {
 
