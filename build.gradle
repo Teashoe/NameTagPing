@@ -1,40 +1,31 @@
 plugins {
-	id 'fabric-loom' version '1.11.8'
+	id 'net.fabricmc.fabric-loom' version '1.16.0-alpha.13'
 	id 'maven-publish'
 }
 
-// -----------------------------------------------------------------------
-// [수정 사항 1]: 더 이상 사용하지 않는 'archivesBaseName'을 제거합니다.
-// -----------------------------------------------------------------------
 version = project.mod_version
 group = project.maven_group
 
+base {
+	archivesName = project.archives_base_name
+}
+
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
 	maven { url "https://maven.shedaniel.me/" }
 	maven { url "https://maven.terraformersmc.com/releases" }
 }
 
 dependencies {
-	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-	// PSA: Some older mods, compiled on Loom 0.2.1, might have outdated Maven POMs.
-	// You may need to force-disable transitiveness on them.
-
-	modApi("me.shedaniel.cloth:cloth-config-fabric:${project.clothconfig_version}") {
+	api("me.shedaniel.cloth:cloth-config-fabric:${project.clothconfig_version}") {
 		exclude(group: "net.fabricmc.fabric-api")
 	}
 
-	modImplementation "com.terraformersmc:modmenu:${project.mod_menu_version}"
+	implementation "com.terraformersmc:modmenu:${project.mod_menu_version}"
 }
 
 processResources {
@@ -45,64 +36,34 @@ processResources {
 	}
 }
 
+def targetJavaVersion = 25
 tasks.withType(JavaCompile).configureEach {
-	// ensure that the encoding is set to UTF-8, no matter what the system default is
-	// this fixes some edge cases with special characters not displaying correctly
-	// see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-	// If Javadoc is generated, this must be specified in that task too.
 	it.options.encoding = "UTF-8"
-
-	// [수정 사항 2]: Java 21을 사용하려면 release 옵션도 21로 맞춰줍니다.
-	it.options.release = 21
+	if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
+		it.options.release.set(targetJavaVersion)
+	}
 }
 
 java {
+	def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+	if (JavaVersion.current() < javaVersion) {
+		toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+	}
 	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
 }
 
-// -----------------------------------------------------------------------
-// [수정 사항 3]: jar 태스크 내부에 archiveBaseName 설정.
-//            Loom이 생성하는 remapJar 태스크의 파일 이름도 이 설정을 따릅니다.
-// -----------------------------------------------------------------------
-tasks.named("jar", Jar) {
-	// archivesBaseName 대신 archiveBaseName을 사용하여 파일 이름의 기본을 설정합니다.
-	archiveBaseName = project.archives_base_name
-
+jar {
 	from("LICENSE") {
-		// 이제 archiveBaseName이 아닌 archiveBaseName 속성을 사용하도록 수정합니다.
-		rename { "${it}_${archiveBaseName.get()}"}
+		rename { "${it}_${project.base.archivesName.get()}" }
 	}
 }
 
-// -----------------------------------------------------------------------
-// [수정 사항 4]: publishing 블록 내의 artifact(remapJar) 수정
-//            remapJar 대신 Loom이 제공하는 named 아카이브(예: fabric-dev.jar)를
-//            사용하는 것이 최신 관례입니다. 이 예시는 그대로 유지하되,
-//            builtBy는 'remapJar' 대신 'jar'를 참조하도록 합니다.
-// -----------------------------------------------------------------------
 publishing {
 	publications {
-		mavenJava(MavenPublication) {
-			// 'remapJar' 대신 'named' 아카이브를 사용하거나,
-			// remapJar 태스크가 직접 빌드하도록 설정합니다.
-			// 현재 로직을 유지하면서 builtBy를 jar 태스크로 변경하여 의존성을 보장합니다.
-			artifact(remapJar) {
-				builtBy jar
-			}
-			artifact(sourcesJar) {
-				builtBy remapSourcesJar
-			}
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
 		}
 	}
-
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
-	}
+	repositories {}
 }
