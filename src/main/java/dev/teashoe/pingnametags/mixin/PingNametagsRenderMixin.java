@@ -5,6 +5,7 @@ import dev.teashoe.pingnametags.colors.PingColors;
 import dev.teashoe.pingnametags.config.PingNametagsConfig;
 import dev.teashoe.pingnametags.config.PingNametagsConfigManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -42,11 +43,13 @@ public class PingNametagsRenderMixin {
         UUID id = gameProfile.id();
 
         Minecraft client = Minecraft.getInstance();
-        Collection<PlayerInfo> playerList = client.getConnection().getOnlinePlayers();
+        ClientPacketListener connection = client.getConnection();
+        if (connection == null) {
+            return;
+        }
+        Collection<PlayerInfo> playerList = connection.getOnlinePlayers();
 
-        Optional<PlayerInfo> exactMatchEntry = playerList.stream()
-                .filter(playerInfo -> playerInfo.getProfile().id().equals(id))
-                .findFirst();
+        Optional<PlayerInfo> exactMatchEntry = Optional.ofNullable(connection.getPlayerInfo(id));
 
         List<PlayerInfo> fakeEntries = playerList.stream()
                 .filter(playerInfo -> {
@@ -54,8 +57,7 @@ public class PingNametagsRenderMixin {
                     if (displayName == null) {
                         return false;
                     }
-                    String displayNameString = collectText(displayName);
-                    return displayNameString.equals(playerName);
+                    return displayName.getString().equals(playerName);
                 })
                 .toList();
 
@@ -85,9 +87,5 @@ public class PingNametagsRenderMixin {
                 .append(textComponents.getB());
 
         cir.setReturnValue(newText);
-    }
-
-    private String collectText(Component text) {
-        return text.getString().concat(String.join("", text.getSiblings().stream().map(this::collectText).toList()));
     }
 }

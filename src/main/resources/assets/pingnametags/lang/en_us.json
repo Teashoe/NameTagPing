@@ -1,4 +1,6 @@
 {
+  "key.categories.pingnametags.general": "Ping Nametags",
+  "key.pingnametags.toggle": "Toggle Ping Nametags",
   "config.pingnametags.title": "Ping Nametags",
   "config.pingnametags.keyCategory": "Ping Nametags",
 

@@ -12,11 +12,16 @@ import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class PingNametagsConfigManager {
-    private static final Executor EXECUTOR = Executors.newSingleThreadExecutor(r -> new Thread(r, "Ping Nametags Config Manager"));
+    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "Ping Nametags Config Manager");
+        thread.setDaemon(true);
+        return thread;
+    });
     private static final Gson GSON = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES).setPrettyPrinting().create();
     private static PingNametagsConfig config;
     private static Path configFile;
@@ -56,5 +61,18 @@ public class PingNametagsConfigManager {
                 PingNametagsClientMod.LOGGER.error("unable to write config file", e);
             }
         }, EXECUTOR);
+    }
+
+    public static void shutdown() {
+        EXECUTOR.shutdown();
+        try {
+            if (!EXECUTOR.awaitTermination(5, TimeUnit.SECONDS)) {
+                PingNametagsClientMod.LOGGER.warn("config manager did not stop in time; cancelling pending tasks");
+                EXECUTOR.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            EXECUTOR.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }

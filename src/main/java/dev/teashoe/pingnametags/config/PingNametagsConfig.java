@@ -47,7 +47,10 @@ public class PingNametagsConfig {
                         .startKeyCodeField(Component.translatable(String.format("config.%s.toggleEnabledKey", PingNametagsClientMod.MOD_ID)), config.getToggleKey())
                         .setDefaultValue(InputConstants.getKey(DEFAULT_TOGGLE_KEY_NAME))
                         .setTooltip(Component.translatable(String.format("config.%s.toggleEnabledKey.description", PingNametagsClientMod.MOD_ID)))
-                        .setKeySaveConsumer(key -> config.toggleKey = key.getName())
+                        .setKeySaveConsumer(key -> {
+                            config.toggleKey = key.getName();
+                            PingNametagsClientMod.setToggleKey(key);
+                        })
                         .build())
                 .addEntry(ConfigEntryBuilder.create()
                         .startEnumSelector(Component.translatable(String.format("config.%s.pingTextPosition", PingNametagsClientMod.MOD_ID)), PingTextPosition.class, config.getPingTextPosition())

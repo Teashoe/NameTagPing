@@ -32,13 +32,14 @@
   ],
 
   "depends": {
-    "minecraft": ">=26.1",
+    "minecraft": ">=26.3 <26.4",
     "java": ">=25",
-    "fabricloader": ">=0.18.5",
-    "cloth-config2": ">=5.0"
+    "fabricloader": ">=0.19.5",
+    "fabric-api": ">=0.161.0",
+    "cloth-config2": ">=26.3.158"
   },
   "recommends": {
-    "modmenu": ">=18.0.0"
+    "modmenu": ">=21.0.0"
   },
   "custom": {
     "modmenu:clientsideOnly": true
